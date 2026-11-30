@@ -6,8 +6,9 @@
 // so no codes are ever sent to StartControl. It checks that a customer who enters a code:
 //   1. gets the agent file when our helper works,
 //   2. is sent straight to StartControl when our helper is broken,
-//   3. always sees the backup "official StartControl portal" link,
-//   4. on a Mac, gets the same code flow and a working Calling Card applet link.
+//   3. sees a clear message (and no download) when the code is wrong,
+//   4. always sees the backup "official StartControl portal" link,
+//   5. on a Mac, gets the same code flow and a working Calling Card applet link.
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -51,6 +52,18 @@ await run('helper broken', (r) => r.fulfill({ status: 404, contentType: 'text/pl
   await page.click('#sc-windows button.sc-submit:visible');
   await page.waitForURL('https://startcontrol.com/**', { timeout: 15000 });
   if (!posted()?.includes(`pincode=${CODE}`)) throw new Error('fallback reached StartControl without the code');
+});
+
+await run('wrong code shows a message', (r) => r.fulfill({
+  status: 400, contentType: 'application/json',
+  body: JSON.stringify({ ok: false, message: "That code didn't work." }),
+}), async (page) => {
+  let downloaded = false;
+  page.on('download', () => { downloaded = true; });
+  await page.click('#sc-windows button.sc-submit:visible');
+  await page.locator('#sc-windows .sc-error', { hasText: "That code didn't work." }).waitFor({ timeout: 10000 });
+  await page.waitForTimeout(1000);
+  if (downloaded) throw new Error('a wrong code started a download');
 });
 
 await run('backup link', (r) => r.abort(), async (page) => {

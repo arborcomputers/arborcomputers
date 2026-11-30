@@ -30,6 +30,26 @@ function linkIn(html, base) {
   } catch { return null; }
 }
 
+const BAD_CODE = `That code didn't work. It may be mistyped or expired: check the digits, or ask your technician for a new code. Need help? Call ${PHONE}.`;
+
+// Text of StartControl's error box ("Invalid or expired pin number."), if it shows one.
+export function startControlError(html) {
+  const box = /class=["'][^"']*sw-error-container[^"']*["'][^>]*>([\s\S]*?)<\/div>/i.exec(html)?.[1] || '';
+  const text = box.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return /invalid|expired|not valid|incorrect|not found/i.test(text) ? text : null;
+}
+
+// StartControl's own code-entry page (has the code box), as opposed to a download page.
+export function isPortalPage(html) {
+  return /name=["']?pincode["']?/i.test(html);
+}
+
+// A Mac file must never go to a Windows/Linux customer, and the other way round.
+function rightPlatform(link, form) {
+  const isMacFile = /\/mac\/|\.(dmg|pkg)(\?|$)|_mac_/i.test(link);
+  return isMacFile === Boolean(form.get('isMac'));
+}
+
 export async function POST(request) {
   let form;
   try { form = await request.formData(); } catch { return fail(400, 'Please enter the code from your technician.'); }
@@ -69,6 +89,11 @@ export async function POST(request) {
   if (res.ok && isFile) {
     // Landed on a plain download link: let the browser fetch it straight from StartControl.
     if (res.redirected && res.url && res.url.startsWith('https://')) {
+      if (!rightPlatform(res.url, form)) {
+        res.body?.cancel();
+        console.error('remote-support: StartControl sent a file for the wrong computer type', res.url);
+        return fail(502, `Opening StartControl directly. If nothing downloads, call ${PHONE}.`);
+      }
       res.body?.cancel();
       return json(200, { ok: true, url: res.url });
     }
@@ -80,8 +105,22 @@ export async function POST(request) {
   }
 
   const html = await res.text().catch(() => '');
-  const link = res.ok ? linkIn(html, res.url || STARTCONTROL) : null;
-  if (link && FILE_LINK.test(new URL(link).pathname + new URL(link).search)) return json(200, { ok: true, url: link });
+
+  // Wrong, mistyped or expired code: StartControl shows its portal page again with an
+  // error box. Tell the customer plainly instead of handing them a file.
+  const error = startControlError(html);
+  if (res.ok && error) {
+    console.warn('remote-support: StartControl rejected the code:', error);
+    return fail(400, BAD_CODE);
+  }
+
+  // StartControl's normal portal page always carries generic links (for example the Mac
+  // applet zip). Never take a link from it: that sent Windows customers a Mac file.
+  // Only a page that is NOT the portal (a redirect page) may hand us a download link.
+  const link = res.ok && !isPortalPage(html) ? linkIn(html, res.url || STARTCONTROL) : null;
+  if (link && FILE_LINK.test(new URL(link).pathname + new URL(link).search) && rightPlatform(link, form)) {
+    return json(200, { ok: true, url: link });
+  }
 
   // Anything else (a wrong or expired code, an outage, or a reply we don't recognise):
   // answer 502 so the page sends the customer straight to StartControl's own page,

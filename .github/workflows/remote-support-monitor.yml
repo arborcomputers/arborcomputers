@@ -51,6 +51,13 @@ jobs:
           body=$(curl -s -X POST --retry 3 --max-time 30 "$SITE/api/remote-support/" -H 'content-type: application/x-www-form-urlencoded' --data '')
           echo "$body" | grep -q '"ok":false' || fail "Download helper gave an unexpected reply: $body"
 
+          # A made-up code (StartControl rejects it) must show an error, never a download.
+          # In Nov 2026 a wrong code on Windows handed customers the Mac file instead.
+          ua='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          body=$(curl -s -X POST --retry 3 --max-time 30 -A "$ua" -H 'accept: application/json' "$SITE/api/remote-support/" -F pincode=000000001 -F conn_op=0)
+          if echo "$body" | grep -q '"ok":true'; then fail "A wrong code got a download instead of an error: $body"
+          elif ! echo "$body" | grep -q '"ok":false'; then fail "Download helper gave an unexpected reply to a wrong code: $body"; fi
+
           # StartControl's own side (we don't control it, but we want to know first).
           code=$(get -L https://startcontrol.com/pin.php)
           [ "$code" = 200 ] || fail "StartControl's portal (startcontrol.com/pin.php) returns $code"

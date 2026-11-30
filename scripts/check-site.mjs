@@ -33,6 +33,45 @@ const csp = config.headers?.flatMap((h) => h.headers).find((h) => h.key === 'Con
 if (!/form-action[^;]*https:\/\/startcontrol\.com/.test(csp)) problems.push('security headers block forms posting to startcontrol.com');
 if (!config.rewrites?.some((r) => r.source === '/api/remote-support/')) problems.push('vercel.json is missing the /api/remote-support/ rewrite');
 
+// Run the download helper against StartControl's real replies (saved copies, no network),
+// so a change that hands customers the wrong file can't be deployed.
+{
+  const { POST } = await import('../api/remote-support.mjs');
+  const portal = (error) => `<html><form action="pin.php"><input name="pincode"></form>
+    <div class="sw-error-container ">${error}</div>
+    <a href="https://swi-rc.cdn-sw.net/dre/mac/sw_mac_support.zip">Download Applet</a></html>`;
+  const call = async (reply, fields = { pincode: '123456789' }) => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => reply();
+    try {
+      const body = new FormData();
+      for (const [k, v] of Object.entries(fields)) body.set(k, v);
+      const res = await POST(new Request('https://arborcomputers.com/api/remote-support/', { method: 'POST', body }));
+      const type = res.headers.get('content-type') || '';
+      return { status: res.status, json: type.includes('json') ? await res.json() : null, type };
+    } finally { globalThis.fetch = realFetch; }
+  };
+  const html = (s) => () => new Response(s, { headers: { 'content-type': 'text/html' } });
+  const quiet = console.error, warn = console.warn;
+  console.error = console.warn = () => {};
+  try {
+    let r = await call(html(portal('Invalid or expired pin number.')));
+    if (r.status !== 400 || r.json?.ok !== false || !/code/i.test(r.json?.message || '')) problems.push(`remote support: a wrong code should show an error, got ${r.status} ${JSON.stringify(r.json)}`);
+    r = await call(html(portal('')));
+    if (r.json?.ok) problems.push(`remote support: took a link from StartControl's portal page (${r.json.url})`);
+    r = await call(html(portal('')), { pincode: '123456789', isMac: '1' });
+    if (r.json?.ok) problems.push('remote support: took a link from StartControl\'s portal page on Mac');
+    r = await call(() => new Response('MZ', { headers: { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename="agent.exe"' } }));
+    if (r.status !== 200 || !r.type.includes('octet-stream')) problems.push(`remote support: a real agent file was not passed through (${r.status})`);
+    r = await call(html('<meta http-equiv="refresh" content="0;url=https://swi-rc.cdn-sw.net/dre/win/agent_123.exe">'));
+    if (r.json?.url !== 'https://swi-rc.cdn-sw.net/dre/win/agent_123.exe') problems.push(`remote support: a download redirect was not followed (${JSON.stringify(r.json)})`);
+    r = await call(html('<meta http-equiv="refresh" content="0;url=https://swi-rc.cdn-sw.net/dre/mac/sw_mac_support.zip">'));
+    if (r.json?.ok) problems.push('remote support: sent a Mac file to a Windows customer');
+    r = await call(() => { throw new Error('offline'); });
+    if (r.status !== 502) problems.push(`remote support: StartControl being down should hand off to StartControl's page (got ${r.status})`);
+  } finally { console.error = quiet; console.warn = warn; }
+}
+
 if (problems.length) {
   console.error('Site check FAILED, not deploying:\n - ' + problems.join('\n - '));
   process.exit(1);
