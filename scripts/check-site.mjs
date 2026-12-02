@@ -72,6 +72,16 @@ if (!config.rewrites?.some((r) => r.source === '/api/remote-support/')) problems
   } finally { console.error = quiet; console.warn = warn; }
 }
 
+// AI summary file (llms.txt): must exist and every link in it must be a real page.
+{
+  const llms = read('public/llms.txt');
+  if (!llms) problems.push('public/llms.txt is missing');
+  else for (const [, path] of llms.matchAll(/https:\/\/arborcomputers\.com(\/[^)\s]*)/g)) {
+    const file = path.endsWith('/') ? `public${path}index.html` : `public${path}`;
+    if (!fs.existsSync(file)) problems.push(`llms.txt links to ${path}, which doesn't exist`);
+  }
+}
+
 if (problems.length) {
   console.error('Site check FAILED, not deploying:\n - ' + problems.join('\n - '));
   process.exit(1);

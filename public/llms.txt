@@ -1,0 +1,69 @@
+# Arbor Computers
+
+> Arbor Computers is a local IT company and computer repair shop in Ann Arbor, Michigan, serving dental practices, businesses and home users across Southeast Michigan for 22 years. Services: Dental IT, Business IT, managed IT (MSP), cybersecurity, PC and Mac repair, and custom-built gaming PCs and workstations. Rated 4.9 stars from 856 Google reviews.
+
+## Key facts
+
+- Name: Arbor Computers
+- Address: 3201 E. Eisenhower Pkwy, Ann Arbor, MI 48108, USA
+- Phone: (734) 707-1122
+- Website: https://arborcomputers.com/
+- Shop hours: Monday to Friday 8:00 AM to 6:00 PM; Saturday 8:00 AM to 3:00 PM; Sunday closed
+- Walk-ins welcome for computer repair, no appointment needed
+- Remote support: available 24 hours a day, seven days a week
+- On-site support: homes and businesses across Southeast Michigan
+- Founder: Moin Jaffer
+- Google rating: 4.9 stars (856 reviews)
+- Contact form: https://arborcomputers.com/contact/
+- Free IT consultation: https://arborcomputers.com/free-consultation/
+
+## Services
+
+- [Dental IT](https://arborcomputers.com/dental-it-services-and-solutions/): Dental IT support for practice software, imaging, networks, security and backups, including Dentrix, Eaglesoft and Open Dental.
+- [Healthcare IT](https://arborcomputers.com/healthcare/): IT support for medical and dental offices: workstations, networks, secure access, imaging, backups and recovery planning.
+- [Business IT](https://arborcomputers.com/it-support-for-business/): Local business IT support for workstations, servers, networks and Microsoft 365, plus cloud access, data backup and business continuity.
+- [Managed IT services](https://arborcomputers.com/managed-it-services/): Local MSP support: helpdesk, monitoring, cybersecurity and backup for businesses and dental offices.
+- [Cybersecurity](https://arborcomputers.com/cyber-security/): Managed antivirus, endpoint protection, email security, VPN and firewalls for businesses and dental practices.
+- [PC and Mac repair](https://arborcomputers.com/pc-mac-repair/): Computer, laptop and Mac repair: diagnostics, virus removal, startup fixes, screens, liquid damage, battery and SSD upgrades, and data recovery assistance. Walk-ins welcome.
+- [Custom PCs](https://arborcomputers.com/custom-pcs/): Custom gaming PCs and professional workstations for gaming, video editing, CAD and development, built and tested in Ann Arbor.
+- [Remote support](https://arborcomputers.com/remote-support/): Connect with an Arbor Computers technician for a remote support session on Windows, Mac or Linux using the code the technician provides.
+
+## Service areas
+
+Ann Arbor and Southeast Michigan, including [Ypsilanti](https://arborcomputers.com/service-areas/ypsilanti/), [Saline](https://arborcomputers.com/service-areas/saline/), [Dexter](https://arborcomputers.com/service-areas/dexter/), [Chelsea](https://arborcomputers.com/service-areas/chelsea/), [Plymouth](https://arborcomputers.com/service-areas/plymouth/), [Canton](https://arborcomputers.com/service-areas/canton/), [Northville](https://arborcomputers.com/service-areas/northville/), [Livonia](https://arborcomputers.com/service-areas/livonia/), [Westland](https://arborcomputers.com/service-areas/westland/), [Dearborn](https://arborcomputers.com/service-areas/dearborn/), [Detroit](https://arborcomputers.com/service-areas/detroit/), [Novi](https://arborcomputers.com/service-areas/novi/), [Farmington Hills](https://arborcomputers.com/service-areas/farmington-hills/), [Southfield](https://arborcomputers.com/service-areas/southfield/), [Troy](https://arborcomputers.com/service-areas/troy/), [Bloomfield Hills](https://arborcomputers.com/service-areas/bloomfield-hills/), [Rochester Hills](https://arborcomputers.com/service-areas/rochester-hills/), [Royal Oak](https://arborcomputers.com/service-areas/royal-oak/), [Howell](https://arborcomputers.com/service-areas/howell/), [Brighton](https://arborcomputers.com/service-areas/brighton/) and [Toledo, Ohio](https://arborcomputers.com/service-areas/toledo/). Full list: https://arborcomputers.com/service-areas/
+
+## About
+
+- [About us](https://arborcomputers.com/about-us/): 22 years serving hundreds of dental practices, businesses and home users across Southeast Michigan.
+- [Our team](https://arborcomputers.com/about-us/our-team/)
+- [Client reviews](https://arborcomputers.com/client-reviews/)
+- [FAQs](https://arborcomputers.com/faqs/): Answers about dental IT, business IT, PC repair, custom builds and cybersecurity.
+- [Onsite and remote support](https://arborcomputers.com/about-us/support/)
+
+## Guides
+
+- [How to Choose a Dental IT Support Provider](https://arborcomputers.com/blog/what-to-expect-from-a-dental-it-partner/)
+- [Five IT Problems Slowing Dental Offices](https://arborcomputers.com/blog/five-it-problems-that-slow-down-dental-offices/)
+- [Dental Office Backup & Restore Testing](https://arborcomputers.com/blog/dental-office-backup-restore-testing/)
+- [Dental Office IT Setup Checklist](https://arborcomputers.com/blog/opening-a-dental-office-it-planning/)
+- [Slow Dental Imaging Troubleshooting Guide](https://arborcomputers.com/blog/dental-imaging-slow-troubleshooting/)
+- [Dental Office Wi-Fi vs. Wired Networks](https://arborcomputers.com/blog/dental-office-wifi-vs-wired/)
+- [Dental Software Migration Checklist](https://arborcomputers.com/blog/dental-software-migration-planning/)
+- [How to Protect Dental Patient Information](https://arborcomputers.com/blog/protect-patient-information-dental-workflows/)
+- [Second Dental Office IT Setup Guide](https://arborcomputers.com/blog/second-dental-location-it-connections/)
+- [Dental Practice IT Outage Checklist](https://arborcomputers.com/blog/dental-practice-it-outage-checklist/)
+- [When to Replace Dental Office Computers](https://arborcomputers.com/blog/dental-workstation-replacement-timing/)
+- [Switching Dental IT Providers](https://arborcomputers.com/blog/questions-switching-dental-it-providers/)
+- [Dental Office Technology Upgrade Checklist](https://arborcomputers.com/blog/preparing-dental-office-technology-upgrade/)
+- [Managed IT vs. Break/Fix Support](https://arborcomputers.com/blog/managed-it-vs-break-fix-for-business/)
+- [6 Cybersecurity Tips for Small Businesses](https://arborcomputers.com/blog/six-cybersecurity-habits-for-small-teams/)
+- [Microsoft 365 Setup Checklist](https://arborcomputers.com/blog/microsoft-365-small-business-setup-checks/)
+- [IT Onboarding & Offboarding Checklist](https://arborcomputers.com/blog/employee-it-onboarding-and-offboarding/)
+- [What Business IT Support Agreements Cover](https://arborcomputers.com/blog/business-it-support-agreement-scope/)
+- [Clicked a Phishing Link? What to Do](https://arborcomputers.com/blog/what-to-do-after-clicking-phishing-link/)
+- [Ransomware Recovery Checklist](https://arborcomputers.com/blog/small-business-ransomware-recovery-checklist/)
+- [Repair or Replace Your Laptop?](https://arborcomputers.com/blog/repair-or-replace-laptop-guide/)
+- [PC & Mac Warning Signs: When to Get Help](https://arborcomputers.com/blog/warning-signs-pc-mac-needs-diagnosis/)
+- [How to Choose Workstation PC Components](https://arborcomputers.com/blog/choosing-professional-workstation-components/)
+- [Custom Gaming PC Build Planning Guide](https://arborcomputers.com/blog/planning-custom-gaming-pc-beyond-rgb/)
+- [MacBook Won't Turn On? What to Check](https://arborcomputers.com/blog/macbook-wont-turn-on-what-to-check/)

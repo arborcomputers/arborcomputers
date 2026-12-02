@@ -17,6 +17,9 @@ from the live site: `public/` holds the site exactly as the last production buil
 | `scripts/check-site.mjs` | Runs before every deploy; stops the deploy if remote support or the forms are broken |
 | `scripts/monitor-remote-support.mjs` | Browser test of the remote support page (used by the monitor) |
 | `.github/workflows/remote-support-monitor.yml` | Checks the live remote support download every hour; opens a GitHub issue if it breaks |
+| `public/llms.txt` | Plain summary of the business for AI assistants (ChatGPT, Claude, Perplexity); update it when services, hours or areas change |
+| `public/165449a8cbb5fa1536c6ddfd9fc3f575.txt` | IndexNow key: proves to Bing and other search engines that we own the site. Don't delete |
+| `.github/workflows/indexnow.yml` | After each website change (and weekly), tells Bing/ChatGPT search and other engines about every page |
 | `vercel.json` | Hosting settings: security headers, image resizing, trailing slashes |
 | `scripts/` | Helpers for previewing and for edits |
 
