@@ -50,7 +50,30 @@ function rightPlatform(link, form) {
   return isMacFile === Boolean(form.get('isMac'));
 }
 
+// Only our own pages may use this helper (browsers always send Origin on a POST).
+const OWN_SITES = new Set(['https://arborcomputers.com', 'https://www.arborcomputers.com']);
+export function allowedOrigin(origin) {
+  if (!origin) return true; // not a browser cross-site request (e.g. our uptime check)
+  if (OWN_SITES.has(origin)) return true;
+  return /^https:\/\/arborcomputers-[a-z0-9-]+\.vercel\.app$/.test(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin);
+}
+
+// Best-effort per-IP limit so nobody can use us to guess codes (each instance keeps its own counts).
+// A real customer enters a code once or twice.
+const hits = new Map();
+export function tooMany(ip, now = Date.now(), max = 15, windowMs = 10 * 60 * 1000) {
+  const recent = (hits.get(ip) || []).filter((t) => now - t < windowMs);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > max;
+}
+
 export async function POST(request) {
+  if (!allowedOrigin(request.headers.get('origin') || '')) return fail(403, `Please use the form on arborcomputers.com/remote-support, or call ${PHONE}.`);
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+  if (tooMany(ip)) return fail(429, `Too many attempts. Please wait a few minutes, or call ${PHONE}.`);
+
   let form;
   try { form = await request.formData(); } catch { return fail(400, 'Please enter the code from your technician.'); }
 

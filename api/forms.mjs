@@ -44,6 +44,12 @@ function limited(ip) {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clip = (s, n) => String(s ?? '').slice(0, n);
+// One line of plain text: no line breaks or control characters (used in the email subject).
+const oneLine = (s) => String(s).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Real forms have about 10 fields and a few KB of text; anything far bigger is abuse.
+const MAX_BYTES = 64 * 1024;
+const MAX_FIELDS = 30;
 
 async function verifyTurnstile(token, ip) {
   const secret = env('TURNSTILE_SECRET_KEY');
@@ -97,8 +103,11 @@ export async function POST(request) {
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return fail(429, `Too many requests. Please wait a few minutes and try again, or call ${PHONE}.`);
 
+  if (Number(request.headers.get('content-length')) > MAX_BYTES) return fail(413, `Your request is too long. Please shorten it or call ${PHONE}.`);
+
   let form;
   try { form = await request.formData(); } catch { return fail(400, `We could not read your request. Please try again or call ${PHONE}.`); }
+  if ([...form.keys()].length > MAX_FIELDS) return fail(400, `We could not read your request. Please try again or call ${PHONE}.`);
 
   // Spam traps: hidden honeypot field, or a form submitted inhumanly fast. Pretend success.
   const started = Number(form.get('form_started_at'));
@@ -115,7 +124,7 @@ export async function POST(request) {
     fields.push([LABELS[k] || k.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase()), clip(v.trim(), 5000), k]);
   }
   const get = (k) => clip(form.get(k), 300).trim();
-  const name = get('name');
+  const name = oneLine(get('name'));
   const email = get('email');
   if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return fail(400, 'Please enter your name and a valid email address.');
@@ -130,8 +139,8 @@ export async function POST(request) {
     return fail(503, `We could not send your request right now. Please call ${PHONE}.`);
   }
 
-  const context = get('form_context') || 'website';
-  const subject = clip(`New ${context.replace(/[-_]+/g, ' ')} request from ${name}`, 200);
+  const context = oneLine(get('form_context')) || 'website';
+  const subject = clip(oneLine(`New ${context.replace(/[-_]+/g, ' ')} request from ${name}`), 200);
   const rows = fields.filter(([, , k]) => k !== 'message')
     .map(([l, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#64748b;vertical-align:top;white-space:nowrap">${esc(l)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`).join('');
   const message = get('message') ? clip(form.get('message'), 5000) : '';

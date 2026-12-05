@@ -70,6 +70,47 @@ if (!config.rewrites?.some((r) => r.source === '/api/remote-support/')) problems
     r = await call(() => { throw new Error('offline'); });
     if (r.status !== 502) problems.push(`remote support: StartControl being down should hand off to StartControl's page (got ${r.status})`);
   } finally { console.error = quiet; console.warn = warn; }
+
+  // Security: other websites can't use the helper, and nobody can use it to guess codes.
+  const { allowedOrigin, tooMany } = await import('../api/remote-support.mjs');
+  for (const o of ['https://arborcomputers.com', 'https://www.arborcomputers.com', '']) if (!allowedOrigin(o)) problems.push(`remote support: blocks our own site (${o || 'no origin'})`);
+  for (const o of ['https://evil.example', 'https://arborcomputers.com.evil.example', 'http://arborcomputers.com']) if (allowedOrigin(o)) problems.push(`remote support: lets ${o} use the helper`);
+  const t0 = Date.now();
+  const results = Array.from({ length: 16 }, (_, i) => tooMany('203.0.113.9', t0 + i));
+  if (results.slice(0, 15).some(Boolean) || !results[15]) problems.push('remote support: the per-visitor attempt limit is not working');
+  if (tooMany('203.0.113.9', t0 + 11 * 60 * 1000)) problems.push('remote support: the attempt limit never resets');
+}
+
+// Forms: abuse protection (oversized posts, too many fields, other websites, line breaks in the subject).
+{
+  const saved = { ...process.env };
+  Object.assign(process.env, { FORM_ALLOWED_ORIGINS: 'https://arborcomputers.com', TURNSTILE_SECRET_KEY: '', FORM_DELIVERY_ENABLED: 'true',
+    FORM_TO_EMAIL: 'support@example.com', FORM_PROVIDER_API_KEY: 'test', FORM_FROM_EMAIL: 'Test <forms@example.com>', FORM_RATE_LIMIT_MAX: '100' });
+  const { POST } = await import('../api/forms.mjs');
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (_u, init) => { sent.push(JSON.parse(init.body)); return new Response('{}'); };
+  const post = (fields, headers = {}) => {
+    const body = new FormData();
+    for (const [k, v] of Object.entries(fields)) body.set(k, v);
+    return POST(new Request('https://arborcomputers.com/api/forms/', { method: 'POST', body, headers: { origin: 'https://arborcomputers.com', ...headers } }));
+  };
+  try {
+    const ok = { name: 'Pat\r\nBcc: x@evil.example', email: 'pat@example.com', message: 'hello', form_started_at: '1' };
+    let r = await post(ok);
+    if (r.status !== 200) problems.push(`forms: a normal request failed (${r.status})`);
+    else if (/[\r\n]/.test(sent.at(-1)?.subject || '')) problems.push('forms: line breaks from the name reach the email subject');
+    r = await post(ok, { origin: 'https://evil.example' });
+    if (r.status !== 403) problems.push(`forms: another website could post the form (${r.status})`);
+    r = await post(Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`f${i}`, 'x']).concat(Object.entries(ok))));
+    if (r.status !== 400) problems.push(`forms: a request with 40+ fields was accepted (${r.status})`);
+    r = await post(ok, { 'content-length': String(200 * 1024) });
+    if (r.status !== 413) problems.push(`forms: an oversized request was accepted (${r.status})`);
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+    Object.assign(process.env, saved);
+  }
 }
 
 // AI summary file (llms.txt): must exist and every link in it must be a real page.
@@ -79,6 +120,18 @@ if (!config.rewrites?.some((r) => r.source === '/api/remote-support/')) problems
   else for (const [, path] of llms.matchAll(/https:\/\/arborcomputers\.com(\/[^)\s]*)/g)) {
     const file = path.endsWith('/') ? `public${path}index.html` : `public${path}`;
     if (!fs.existsSync(file)) problems.push(`llms.txt links to ${path}, which doesn't exist`);
+  }
+}
+
+// Structured data (what Google and AI assistants read): must be valid JSON on every page,
+// and every page must carry the business listing.
+{
+  const pages = fs.readdirSync('public', { recursive: true }).filter((f) => String(f).endsWith('index.html'));
+  for (const f of pages) {
+    const html = read(`public/${f}`);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+    for (const [, b] of blocks) { try { JSON.parse(b); } catch { problems.push(`${f}: broken structured data (JSON-LD)`); } }
+    if (!f.startsWith('events') && !html.includes('"ComputerStore"')) problems.push(`${f}: missing the business listing (ComputerStore) structured data`);
   }
 }
 
