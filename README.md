@@ -20,6 +20,8 @@ from the live site: `public/` holds the site exactly as the last production buil
 | `public/llms.txt` | Plain summary of the business for AI assistants (ChatGPT, Claude, Perplexity); update it when services, hours or areas change |
 | `public/165449a8cbb5fa1536c6ddfd9fc3f575.txt` | IndexNow key: proves to Bing and other search engines that we own the site. Don't delete |
 | `.github/workflows/indexnow.yml` | After each website change (and weekly), tells Bing/ChatGPT search and other engines about every page |
+| `.github/workflows/google-reviews.yml` | Daily: reads the live Google rating and review count and updates the site if they changed. Needs the `GOOGLE_PLACES_API_KEY` repository secret |
+| `scripts/update-reviews.mjs` | Manual update of the rating and review count: `node scripts/update-reviews.mjs 869 4.9` |
 | `vercel.json` | Hosting settings: security headers, image resizing, trailing slashes |
 | `scripts/` | Helpers for previewing and for edits |
 

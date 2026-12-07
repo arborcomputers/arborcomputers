@@ -1,0 +1,67 @@
+# Keeps the Google rating and review count on the site in sync with the Google Business
+# Profile. Once a day it asks Google (Places API) for the live numbers; if they changed, it
+# updates every page, commits to main (Vercel publishes it) and tells Bing via IndexNow.
+#
+# Setup (once): add the repository secret GOOGLE_PLACES_API_KEY (Settings > Secrets and
+# variables > Actions). Optional: repository variable GOOGLE_PLACE_ID to skip the lookup.
+# Without the secret this job does nothing.
+name: Google reviews sync
+
+on:
+  schedule:
+    - cron: '23 13 * * *' # daily, about 8-9 AM in Michigan
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: google-reviews
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the API key is set
+        id: key
+        env:
+          KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::notice::GOOGLE_PLACES_API_KEY is not set yet, so the review count was not checked."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.key.outputs.ready == 'yes'
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ready == 'yes'
+        with:
+          node-version: 24
+
+      - name: Read Google and update the site
+        id: sync
+        if: steps.key.outputs.ready == 'yes'
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ vars.GOOGLE_PLACE_ID }}
+        run: node scripts/sync-google-reviews.mjs
+
+      - name: Check the site and publish
+        if: steps.sync.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/check-site.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public
+          git commit -m "Google reviews: ${{ steps.sync.outputs.summary }}"
+          git push origin HEAD:main
+          gh workflow run indexnow.yml --ref main || true
